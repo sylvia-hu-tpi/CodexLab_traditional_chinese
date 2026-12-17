@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CodexLab 繁中工作坊｜任務 API 專案概覽與修復建議</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf9f5;color:#193137;font:1rem/1.75 system-ui,"Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
+header{background:#10373a;color:#fff;border-top:6px solid #79d5b7}
+.wrap,main,nav,footer{width:min(65rem,90%);margin:auto}
+.wrap{padding:2.3rem 0}
+small,code{font: .94em/1.6 Consolas,monospace}
+small{color:#a9edd6;letter-spacing:.06em}
+h1,h2,h3,p,dl,dd,ol{margin:0}
+h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.3;margin:.5rem 0}
+header p{max-width:47rem;color:#dfefea}
+nav{display:flex;flex-wrap:wrap;gap:0 1.5rem;border-bottom:1px solid #bdceca}
+a{color:#006651;font-weight:bold;text-underline-offset:.3em}
+a{display:inline-block;padding:.7rem 0}
+a:focus-visible{outline:3px solid #bf5600;outline-offset:2px}
+.skip{position:absolute;left:5%;top:-8rem;padding:.6rem;background:white}
+.skip:focus{top:1rem}
+section{padding:1.8rem 0;border-bottom:1px solid #bdceca}
+h2{font-size:1.45rem;margin-bottom:.75rem}
+h3{font-size:1.1rem}
+code{color:#154f54;background:#e5efec;padding:.1em .22em;border-radius:.2rem}
+.src,footer{font-size:.9rem;color:#4a6065}
+.src{display:block;margin-top:.25rem}
+dl>div,.item{display:grid;grid-template-columns:minmax(17rem,32%) 1fr;gap:1rem;padding:.65rem 0}
+dl>div+div,.item+.item{border-top:1px solid #dae1de}
+dt{font-weight:bold}
+ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-bottom:.8rem}
+li{background:#e5efec;padding:.9rem}
+li strong{display:block}
+li code{padding:0;font-size:.87rem}
+.note{background:#fff1d9;border-left:4px solid #ac5905;padding:.8rem 1rem;margin:.7rem 0}
+.level{font-size:.86rem;display:block;color:#993623}
+.med{color:#865209}
+.low{color:#006651}
+footer{padding:1rem 0 2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+footer a{flex:none}
+@media(max-width:850px){ol{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){dl>div,.item{grid-template-columns:1fr;gap:.3rem}nav{column-gap:1rem}.wrap{padding:1.5rem 0}section{padding:1.25rem 0}}
+@media(max-width:440px){ol{grid-template-columns:1fr}li{padding:.6rem .8rem}}
+@media print{nav,footer a,.skip{display:none}body{font-size:10pt}header,small,header p{background:white;color:black}.wrap,main,footer{width:100%}.wrap,section{padding:.6rem 0}.item,dl>div,li{break-inside:avoid}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳至主要內容</a>
+<header id="top"><div class="wrap">
+<small>CodexLab_traditional_chinese ／ 954da33</small>
+<h1>任務管理 API 專案概覽</h1>
+<p>這份繁中工作坊教材用 FastAPI 提供任務查詢與更新功能，資料存放在本機 JSON 檔。學員可用 Codex 追蹤資料流、重現錯誤、實作搜尋，再審查與驗證修改。</p>
+</div></header>
+<nav aria-label="報告章節"><a href="#api">重要功能</a><a href="#files">架構與檔案</a><a href="#fix">修復順序</a><a href="#next">優化方向</a></nav>
+<main id="main" tabindex="-1">
+<section id="api">
+<h2>重要功能</h2>
+<p class="note"><strong>優先處理完成狀態未儲存與狀態篩選失效。</strong>這兩項是課堂刻意保留的錯誤。關鍵字搜尋已列入 API 文件，仍待實作。<span class="src">README.md:3–13、109–154</span></p>
+<dl>
+<div><dt><code>GET /health</code></dt><dd>實測回傳 HTTP 200。此端點只確認服務有回應。啟動後可在 <code>/docs</code> 操作互動文件。<span class="src">app/main.py:16–18 · README.md:94–96</span></dd></div>
+<div><dt><code>GET /tasks</code></dt><dd>列出任務，接受選填的 <code>status</code> 和 <code>q</code>。狀態限 open 或 done，搜尋字串至少 1 個字元。<span class="src">app/main.py:21–30 · app/schemas.py:9–11</span></dd></div>
+<div><dt><code>GET /tasks/{task_id}</code></dt><dd>依整數 ID 查詢單筆任務，找不到時回傳 404。<span class="src">app/main.py:33–38 · app/service.py:27–30</span></dd></div>
+<div><dt><code>POST /tasks</code></dt><dd>建立 open 任務，記錄 UTC 建立時間並寫入檔案，成功回傳 201。預設優先順序為 medium。<span class="src">app/main.py:41–43 · app/service.py:33–47 · app/schemas.py:30–33</span></dd></div>
+<div><dt><code>POST /tasks/{task_id}/complete</code></dt><dd>回傳標為 done 的任務與完成時間，找不到任務時回傳 404。目前變更只出現在回應中。<span class="src">app/main.py:46–51 · app/service.py:50–64</span></dd></div>
+</dl>
+</section>
+<section id="files">
+<h2>從列表請求看架構與關鍵檔案</h2>
+<ol>
+<li><strong>1　路由</strong><code>app/main.py:21–30</code><br>驗證參數並呼叫服務層。</li>
+<li><strong>2　服務</strong><code>app/service.py:9–24</code><br>呼叫 load_tasks，取得資料後逐筆篩選。</li>
+<li><strong>3　儲存</strong><code>app/store.py:6–15</code><br>定位檔案，解析完整 JSON 陣列。</li>
+<li><strong>4　資料</strong><code>data/tasks.json:1–38</code><br>範例共 4 筆，含 3 筆 open 與 1 筆 done。</li>
+</ol>
+<p><code>app/schemas.py:9–33</code> 定義狀態、優先順序、建立請求與回應模型。路由使用 <code>list[Task]</code> 驗證列表回應。<code>requirements.txt:1–3</code> 列出 FastAPI、Uvicorn 與 Pydantic 的版本範圍。</p>
+</section>
+<section id="fix">
+<h2>本機練習的修復順序</h2>
+<div class="item"><h3><span class="level">高 · 靜態檢查</span>完成後重查仍是舊狀態</h3>
+<p>服務只修改任務副本，未更新列表或寫檔。應先更新列表並成功儲存，再回傳結果。以暫存資料將任務 1 標為完成，另發 GET 確認仍為 done，且完成時間與前次回應一致。<span class="src">app/service.py:54–62 · README.md:124–133</span></p></div>
+<div class="item"><h3><span class="level">高 · 唯讀實測</span>合法狀態都查不到任務</h3>
+<p>未篩選時取得 4 筆，分別查詢 open、done 均取得 0 筆。程式把任務狀態與固定字串 <code>"status"</code> 比較。改用傳入值後，應分別取得 ID 1、3、4 與 ID 2。<span class="src">app/service.py:14–18 · data/tasks.json:2–37</span></p></div>
+<div class="item"><h3><span class="level med">中 · 唯讀實測</span>搜尋條件未生效</h3>
+<p>使用沒有任何匹配的關鍵字仍取得 4 筆。服務接收 <code>q</code> 後直接加入任務。教材未指定搜尋欄位，建議比對標題與描述，忽略大小寫。驗收時確認 <code>q=LAUNCH</code> 只回傳 ID 1，<code>status=open&amp;q=plan</code> 只回傳 ID 3，省略 q 時保留既有狀態篩選結果。<span class="src">app/service.py:9–24 · README.md:135–154</span></p></div>
+</section>
+<section id="next">
+<h2>依使用情境安排優化</h2>
+<p>以下為程式碼審查發現的潛在風險。共用服務或長期保存資料前，應優先處理前兩項。</p>
+<div class="item"><h3><span class="level">高 · 重疊請求或寫入中斷</span>避免資料被覆蓋或損毀</h3>
+<p>兩次建立可能同時取到相同的最大 ID，各自加一後整檔覆寫，造成更新遺失。直接以 <code>w</code> 開檔還會先清空內容。建議鎖住完整讀取、修改、寫入流程，並用暫存檔原子替換，或改用 SQLite 交易。<span class="src">app/service.py:35–46 · app/store.py:14–26</span></p></div>
+<div class="item"><h3><span class="level">高 · 對外或多人共用</span>限制任務存取權</h3>
+<p>任務路由未驗證身分或權限，可連線者皆能查詢、新增任務及呼叫標記完成的端點。練習時維持本機存取，共用前加入身分驗證與個別任務的授權檢查。<span class="src">app/main.py:9–51</span></p></div>
+<div class="item"><h3><span class="level med">中 · 本機維護</span>辨識資料異常並補測試</h3>
+<p>缺檔時列表顯示為空，JSON 損毀時解析錯誤會向外傳遞。建議另設資料可讀性檢查，區分缺檔與空列表。目前僅有手動驗收步驟，可用獨立暫存檔自動測試上述三項修復及損毀情境。<span class="src">app/store.py:9–15 · README.md:195–205</span></p></div>
+<div class="item"><h3><span class="level low">低 · 資料品質與規模</span>改善輸入驗證與查詢</h3>
+<p>先去除標題兩端空白，再檢查 3 至 80 字元的限制，避免純空白標題。資料量增加時，可將篩選與分頁移到資料庫，減少每次讀取與掃描的筆數。<span class="src">app/schemas.py:30–33 · app/service.py:9–24</span></p></div>
+</section>
+</main>
+<footer><span>檢查範圍為原始碼、教材與唯讀請求。未對範例資料執行寫入測試。</span><a href="#top">回頁首 ↑</a></footer>
+</body>
+</html>
